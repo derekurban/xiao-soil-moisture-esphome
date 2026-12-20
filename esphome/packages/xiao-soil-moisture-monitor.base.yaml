@@ -332,6 +332,11 @@ script:
             auto call = id(pwm_led).turn_on();
             call.set_brightness(0.68f);
             call.perform();
+            // LOCAL FIX (not upstream): perform() only schedules the output
+            // write for the light's next loop(), and this lambda blocks until
+            // sampling is done, so the probe was sampled undriven (~0 V, read
+            // as fully wet). Flush the write now.
+            id(pwm_led).loop();
             id(probe_powered) = true;
             delay(500);
           }
